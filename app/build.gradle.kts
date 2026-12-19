@@ -100,6 +100,16 @@ android {
 
             matchingFallbacks.addAll(commonMatchingFallbacks)
         }
+        // biteasier fork: Comick 401 fix, installs beside the official Mihon
+        create("comickfix") {
+            initWith(release)
+
+            versionNameSuffix = "-comickfix"
+            applicationIdSuffix = ".comickfix"
+            resValue("string", "app_name", "Mihon Comick Fix")
+
+            matchingFallbacks.addAll(commonMatchingFallbacks)
+        }
         create("benchmark") {
             initWith(release)
 
@@ -121,6 +131,7 @@ android {
     sourceSets {
         getByName("nightly").res.directories.add("src/debug/res")
         getByName("benchmark").res.directories.add("src/debug/res")
+        getByName("comickfix").res.directories.add("src/debug/res")
     }
 
     splits {
