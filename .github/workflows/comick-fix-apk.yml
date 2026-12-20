@@ -59,7 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/comickfix/app-universal-comickfix.apk Mihon-Comick-Fix.apk
-          gh release create "comickfix-${{ github.run_number }}" Mihon-Comick-Fix.apk ci.log app/build/test-results/testDebugUnitTest/TEST-eu.kanade.tachiyomi.data.track.comick.ComickInterceptorTest.xml \
+          gh release create "comickfix-${{ github.run_number }}" Mihon-Comick-Fix.apk ci.log app/build/reports/lint-results-debug.sarif app/build/test-results/testDebugUnitTest/TEST-eu.kanade.tachiyomi.data.track.comick.ComickInterceptorTest.xml \
             --prerelease --target "${{ github.sha }}" \
             --title "Mihon Comick Fix build ${{ github.run_number }}" \
             --notes "Comick 401 fix, built from ${{ github.sha }}. Installs beside the official Mihon."
