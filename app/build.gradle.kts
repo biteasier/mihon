@@ -106,7 +106,6 @@ android {
 
             versionNameSuffix = "-comickfix"
             applicationIdSuffix = ".comickfix"
-            resValue("string", "app_name", "Mihon Comick Fix")
 
             matchingFallbacks.addAll(commonMatchingFallbacks)
         }

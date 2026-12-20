@@ -30,10 +30,10 @@ jobs:
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Comick interceptor tests
-        run: ./gradlew :app:testDebugUnitTest --tests 'eu.kanade.tachiyomi.data.track.comick.*'
+        run: ./gradlew :app:testDebugUnitTest --tests 'eu.kanade.tachiyomi.data.track.comick.*' 2>&1 | tee -a ci.log
 
       - name: Full project check (Spotless, ktlint, lint, unit tests, migrations)
-        run: ./gradlew check
+        run: ./gradlew check --continue 2>&1 | tee -a ci.log
 
       - name: Upload reports
         if: always()
@@ -43,9 +43,10 @@ jobs:
           path: |
             app/build/reports
             app/build/test-results
+            ci.log
 
       - name: Build APK
-        run: ./gradlew :app:assembleComickfix
+        run: ./gradlew :app:assembleComickfix 2>&1 | tee -a ci.log
 
       - name: Upload APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -62,3 +63,12 @@ jobs:
             --prerelease --target "${{ github.sha }}" \
             --title "Mihon Comick Fix build ${{ github.run_number }}" \
             --notes "Comick 401 fix, built from ${{ github.sha }}. Installs beside the official Mihon."
+
+      - name: Publish the log when something fails
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -c 4000000 ci.log > ci-log.txt || echo "no log" > ci-log.txt
+          gh release create "ci-log-${{ github.run_number }}" ci-log.txt \
+            --prerelease --target "${{ github.sha }}" --title "CI log ${{ github.run_number }}" --notes "Failed build log"
