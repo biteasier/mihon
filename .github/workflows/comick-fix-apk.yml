@@ -6,7 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: comick-fix-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -48,3 +52,13 @@ jobs:
         with:
           name: mihon-comickfix-apk
           path: app/build/outputs/apk/comickfix/*.apk
+
+      - name: Publish APK as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/comickfix/app-universal-comickfix.apk Mihon-Comick-Fix.apk
+          gh release create "comickfix-${{ github.run_number }}" Mihon-Comick-Fix.apk \
+            --prerelease --target "${{ github.sha }}" \
+            --title "Mihon Comick Fix build ${{ github.run_number }}" \
+            --notes "Comick 401 fix, built from ${{ github.sha }}. Installs beside the official Mihon."
